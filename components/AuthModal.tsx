@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { User, UserRole } from '../types';
 import { storageService } from '../services/storageService';
-import { Pickaxe, Shield, GraduationCap, Users, Briefcase, Upload } from './Icons';
+import { Pickaxe, Shield, GraduationCap, Users, Briefcase, Upload, Eye, EyeOff } from './Icons';
 
 interface AuthModalProps {
   onClose: () => void;
@@ -29,6 +29,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
   const [isRegister, setIsRegister] = useState(false);
   const [step, setStep] = useState(1); // 1 = Role Select, 2 = Form
   const [selectedRole, setSelectedRole] = useState<UserRole | 'FieldWorker'>('FieldWorker');
+  const [showPassword, setShowPassword] = useState(false);
   
   // Form State
   const [loginData, setLoginData] = useState({ id: '', password: '' });
@@ -69,6 +70,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
     setRegData(prev => ({ ...prev, documents: [...(prev.documents || []), fileName] }));
   };
 
+  const handleTabSwitch = (toRegister: boolean) => {
+    setIsRegister(toRegister);
+    setShowPassword(false);
+    setError('');
+  };
+
   // --- Renders ---
 
   const renderRoleSelection = () => (
@@ -81,7 +88,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
           {ROLES.map(role => (
             <div 
               key={role.id}
-              onClick={() => { setSelectedRole(role.id); setStep(2); setError(''); }}
+              onClick={() => { setSelectedRole(role.id); setStep(2); setError(''); setShowPassword(false); }}
               className="group border-2 border-stone-200 rounded-2xl p-6 hover:border-amber-500 hover:shadow-xl cursor-pointer transition-all flex flex-col items-center text-center bg-white hover:bg-amber-50/10"
             >
                <div className="mb-4 text-stone-400 group-hover:text-amber-600 transition-colors transform group-hover:scale-110 duration-200">{role.icon}</div>
@@ -228,8 +235,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
 
            <div className="col-span-2 md:col-span-1">
               <label className="block text-xs font-bold text-stone-500 uppercase mb-1">Пароль</label>
-              <input type="password" required className="w-full px-4 py-3 bg-white text-stone-900 border border-stone-300 rounded-xl outline-none focus:ring-2 focus:ring-amber-500 transition-shadow" 
-                value={regData.password} onChange={e => setRegData({...regData, password: e.target.value})} />
+              <div className="relative">
+                 <input 
+                   type={showPassword ? "text" : "password"}
+                   required 
+                   className="w-full px-4 py-3 bg-white text-stone-900 border border-stone-300 rounded-xl outline-none focus:ring-2 focus:ring-amber-500 transition-shadow pr-12" 
+                   value={regData.password} onChange={e => setRegData({...regData, password: e.target.value})} 
+                 />
+                 <button 
+                   type="button"
+                   onClick={() => setShowPassword(!showPassword)}
+                   className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+                 >
+                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                 </button>
+              </div>
            </div>
         </div>
 
@@ -247,13 +267,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
         <div className="flex border-b border-stone-200 shrink-0">
           <button 
             className={`flex-1 py-5 text-sm font-bold tracking-widest uppercase transition-colors ${!isRegister ? 'bg-stone-900 text-white' : 'bg-stone-50 text-stone-500 hover:bg-stone-100'}`}
-            onClick={() => setIsRegister(false)}
+            onClick={() => handleTabSwitch(false)}
           >
             Вход
           </button>
           <button 
             className={`flex-1 py-5 text-sm font-bold tracking-widest uppercase transition-colors ${isRegister ? 'bg-amber-600 text-white' : 'bg-stone-50 text-stone-500 hover:bg-stone-100'}`}
-            onClick={() => setIsRegister(true)}
+            onClick={() => handleTabSwitch(true)}
           >
             Регистрация
           </button>
@@ -285,12 +305,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
                    </div>
                    <div>
                       <label className="block text-xs font-bold text-stone-500 uppercase mb-2">Пароль</label>
-                      <input 
-                        type="password" required 
-                        className="w-full px-5 py-4 bg-white text-stone-900 border border-stone-300 rounded-xl focus:ring-2 focus:ring-stone-800 outline-none text-lg transition-shadow"
-                        placeholder="••••••••"
-                        value={loginData.password} onChange={e => setLoginData({...loginData, password: e.target.value})}
-                      />
+                      <div className="relative">
+                        <input 
+                            type={showPassword ? "text" : "password"}
+                            required 
+                            className="w-full px-5 py-4 bg-white text-stone-900 border border-stone-300 rounded-xl focus:ring-2 focus:ring-stone-800 outline-none text-lg transition-shadow pr-12"
+                            placeholder="••••••••"
+                            value={loginData.password} onChange={e => setLoginData({...loginData, password: e.target.value})}
+                        />
+                        <button 
+                           type="button"
+                           onClick={() => setShowPassword(!showPassword)}
+                           className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+                        >
+                           {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                        </button>
+                      </div>
                    </div>
                    <button type="submit" className="w-full bg-stone-900 hover:bg-stone-800 text-white font-bold py-4 rounded-xl shadow-xl text-lg transition-transform transform hover:-translate-y-0.5 mt-4">
                       Войти в аккаунт
